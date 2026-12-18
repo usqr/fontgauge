@@ -117,3 +117,8 @@ test('a font in static/ gets googleFamily from the parent folder, and keeps its 
   assert.deepEqual(fonts[0].classTags, ['old']);
   assert.equal(stats.missingMeta, 1);
 });
+
+test('a font of a different family in static/ loses googleFamily', () => {
+  const { fonts } = enrichFonts([font('ofl/nabla/static/Ligna-Bold.ttf', { googleFamily: 'Nabla' })], makeRepo(), CATALOG);
+  assert.equal(fonts[0].googleFamily, undefined);
+});

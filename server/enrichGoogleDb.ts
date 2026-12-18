@@ -41,10 +41,16 @@ function withList<K extends 'classTags' | 'colorFormats'>(font: StoredFont, key:
   return value.length > 0 ? { ...out, [key]: value } : out;
 }
 
+/** A `static/` folder can have files of a different family (Ligconsolata in Inconsolata). */
+function isOfFamily(filePath: string, name: string): boolean {
+  if (path.basename(path.dirname(filePath)) !== 'static') return true;
+  return path.basename(filePath).toLowerCase().startsWith(name.replaceAll(' ', '').toLowerCase());
+}
+
 function withGoogleFamily(font: StoredFont, name: string, catalog: ReadonlySet<string>): StoredFont {
   const out = { ...font };
   delete out.googleFamily;
-  return catalog.has(name) ? { ...out, googleFamily: name } : out;
+  return catalog.has(name) && isOfFamily(font.filePath, name) ? { ...out, googleFamily: name } : out;
 }
 
 /** The family names in the response of `CATALOG_URL`. Text before the JSON (an XSSI guard) is ignored. */

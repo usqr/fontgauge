@@ -92,7 +92,7 @@ The filter code is in `src/lib/filters/`. `src/lib/libraryFilters.ts` only re-ex
 ### `npm run enrich:google-db`
 
 - `server/enrichGoogleDb.ts` adds `classTags`, `colorFormats` and `googleFamily` to `google-fonts-db.json`. It does not rebuild the DB. It needs the `google-fonts/` clone and a network connection.
-- `googleFamily` is the `METADATA.pb` name, and only if the catalog of fonts.google.com has the family. The Analyze header uses it for the download link (`FontSourceLabel.tsx`). Do not make the link from `preferredFamilyName`: names such as "Jet Brains Mono" give a 404.
+- `googleFamily` is the `METADATA.pb` name, and only if the catalog of fonts.google.com has the family. A font in a `static/` folder uses the `METADATA.pb` of the parent folder for this field, but not for `classTags`. The Analyze header uses it for the download link (`FontSourceLabel.tsx`). Do not make the link from `preferredFamilyName`: names such as "Jet Brains Mono" give a 404.
 - `classTags` come from `tags/all/families.csv` (score ≥ 50, `server/classTags.ts`) and from `METADATA.pb` (`category:`, `stroke:`, `classifications:` values).
 - `stripForWeb` keeps these fields, so the static build has them.
 - Run it again after `npm run build:google-db`, because the full build does not write these fields.

@@ -18,7 +18,7 @@ test('a family of the Google Fonts catalog links to its page in a new tab', () =
   assert.match(html, /href="https:\/\/fonts\.google\.com\/specimen\/JetBrains\+Mono"/);
   assert.match(html, /target="_blank"/);
   assert.match(html, /rel="noopener noreferrer"/);
-  assert.match(html, /aria-label="Download JetBrains Mono from Google Fonts \(opens in a new tab\)"/);
+  assert.match(html, /aria-label="Download from Google Fonts: JetBrains Mono \(opens in a new tab\)"/);
 });
 
 test('a Google font that is not in the catalog, or a local font, has no link', () => {

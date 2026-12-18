@@ -8,7 +8,7 @@ export function FontSourceLabel({ font }: { font: StoredFontMeta }) {
   return (
     <a
       href={googleFontsUrl(font.googleFamily)} target="_blank" rel="noopener noreferrer"
-      aria-label={`Download ${font.googleFamily} from Google Fonts (opens in a new tab)`}
+      aria-label={`Download from Google Fonts: ${font.googleFamily} (opens in a new tab)`}
     >
       Download from Google Fonts
     </a>

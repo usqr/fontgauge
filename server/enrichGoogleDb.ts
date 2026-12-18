@@ -17,7 +17,7 @@ import { detectColorFormats } from './colorTables.js';
 const CATALOG_URL = 'https://fonts.google.com/metadata/fonts';
 
 export interface EnrichStats {
-  /** Family folders without METADATA.pb: their fonts keep their old `classTags` and `googleFamily`. */
+  /** Family folders without METADATA.pb: their fonts keep their old `classTags`. */
   missingMeta: number;
   /** Fonts whose file is missing: they keep their old `colorFormats`. */
   missingFiles: number;
@@ -26,6 +26,12 @@ export interface EnrichStats {
 function readMetadata(repoDir: string, dir: string): FamilyMetadata | null {
   const file = path.join(repoDir, dir, 'METADATA.pb');
   return fs.existsSync(file) ? parseMetadataPb(fs.readFileSync(file, 'utf8')) : null;
+}
+
+/** The family name of a font folder. A `static/` folder has no METADATA.pb, so the name comes from its parent. */
+function readFamilyName(repoDir: string, dir: string): string | null {
+  const familyDir = path.basename(dir) === 'static' ? path.dirname(dir) : dir;
+  return readMetadata(repoDir, familyDir)?.name ?? null;
 }
 
 /** Sets `key` to `value`, or removes it when the list is empty. */
@@ -65,7 +71,7 @@ export function enrichFonts(fonts: StoredFont[], repoDir: string, catalog: Reado
   // Without the CSV, each font would lose its Google tags. Stop, and keep the DB as it is.
   if (!fs.existsSync(csvFile)) throw new Error(`Missing ${csvFile}: the Google tags would be lost.`);
   const googleTags = parseFamiliesCsv(fs.readFileSync(csvFile, 'utf8'));
-  const metaByDir = new Map<string, { name: string; tags: string[] } | null>();
+  const metaByDir = new Map<string, { name: string | null; tags: string[] | null }>();
   const stats: EnrichStats = { missingMeta: 0, missingFiles: 0 };
 
   const out = fonts.map((font) => {
@@ -73,10 +79,14 @@ export function enrichFonts(fonts: StoredFont[], repoDir: string, catalog: Reado
     if (!metaByDir.has(dir)) {
       const meta = readMetadata(repoDir, dir);
       if (!meta) stats.missingMeta++;
-      metaByDir.set(dir, meta ? { name: meta.name, tags: classTagsFor(meta, googleTags.get(meta.name)) } : null);
+      metaByDir.set(dir, {
+        name: readFamilyName(repoDir, dir),
+        tags: meta ? classTagsFor(meta, googleTags.get(meta.name)) : null,
+      });
     }
-    const meta = metaByDir.get(dir);
-    const next = meta ? withGoogleFamily(withList(font, 'classTags', meta.tags), meta.name, catalog) : font;
+    const { name, tags } = metaByDir.get(dir)!;
+    const tagged = tags ? withList(font, 'classTags', tags) : font;
+    const next = name ? withGoogleFamily(tagged, name, catalog) : tagged;
 
     const file = path.join(repoDir, font.filePath);
     if (!fs.existsSync(file)) { stats.missingFiles++; return next; }

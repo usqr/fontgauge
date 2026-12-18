@@ -110,3 +110,10 @@ test('parseCatalog reads the names after the XSSI guard and rejects an empty cat
   assert.deepEqual(parseCatalog(')]}\'\n{"familyMetadataList":[{"family":"Lato"}]}'), new Set(['Lato']));
   assert.throws(() => parseCatalog('{"familyMetadataList":[]}'), /no families/);
 });
+
+test('a font in static/ gets googleFamily from the parent folder, and keeps its classTags', () => {
+  const { fonts, stats } = enrichFonts([font('ofl/nabla/static/Nabla-Bold.ttf', { classTags: ['old'] })], makeRepo(), CATALOG);
+  assert.equal(fonts[0].googleFamily, 'Nabla');
+  assert.deepEqual(fonts[0].classTags, ['old']);
+  assert.equal(stats.missingMeta, 1);
+});

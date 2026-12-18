@@ -9,6 +9,7 @@ import { readTagMode } from '../../lib/tagMode';
 import { CategoryMenu } from '../library/LibraryMenus';
 import { Icon } from '../ui/Icon';
 import { FamilyNav } from './FamilyNav';
+import { FontSourceLabel } from './FontSourceLabel';
 import type { LibraryFont } from './useLibraryFont';
 
 /** The category node of the family, as the Library tile shows it (same tag mode). */
@@ -91,7 +92,7 @@ export function FontHeader({ fontData, lib, onReset, onOpen, children }: {
           {fontData.styleName}<Sep />
           <span className="mono">{fontData.glyphCount}</span> glyphs<Sep />
           <span className="mono">{fontData.unitsPerEm}</span> UPM
-          {lib && <><Sep />{lib.meta.source === 'google' ? 'Google Fonts' : 'Local'}</>}
+          {lib && <><Sep /><FontSourceLabel font={lib.meta} /></>}
         </p>
       </div>
       {lib && <FamilyNav members={lib.members} current={lib.meta} onOpen={onOpen} />}

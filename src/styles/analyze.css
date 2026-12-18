@@ -49,6 +49,7 @@
   .font-name:focus { outline: none; }
   .font-name:focus-visible { outline: 2px solid var(--focus); }
   .font-meta { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
+  .font-meta a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
   .font-meta .sep { opacity: 0.6; margin: 0 4px; }
   .star .od-icon { --od-icon-size: 16px; }
   .star.is-on { color: var(--star); }

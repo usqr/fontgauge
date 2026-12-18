@@ -152,6 +152,8 @@ export interface StoredFontMeta {
   classTags?: string[];
   /** Color-font tables in the file (COLR needs CPAL, CBDT needs CBLC). */
   colorFormats?: ColorFormat[];
+  /** Exact family name in the Google Fonts catalog. Not set if fonts.google.com has no page for the family. */
+  googleFamily?: string;
 }
 
 export type ColorFormat = 'COLRv0' | 'COLRv1' | 'SVG' | 'sbix' | 'CBDT';

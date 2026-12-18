@@ -51,6 +51,8 @@ export interface StoredFont {
   classTags?: string[];
   /** Color-font tables in the file (see `colorTables.ts`). */
   colorFormats?: ColorFormat[];
+  /** Exact family name in the Google Fonts catalog. Not set if fonts.google.com has no page for the family. */
+  googleFamily?: string;
 }
 
 export interface FontDatabase {

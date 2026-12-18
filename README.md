@@ -25,7 +25,7 @@ The web app is the static build of this repo. The full app also runs locally wit
   - Local / Google source (full app only).
 - **Tags source** — "File meta" uses the category in the font file. "Extended" (the default) also analyzes the "H" outline: it corrects serif fonts that the file labels as sans, and it adds "Slab". An asterisk (*) marks a category from that analysis. For a local font, the scan finds the file category from the monospace checks, strong name keywords, sFamilyClass, PANOSE, a serif check of the glyphs, the contrast, and the name.
 - **Categories** — The category tag of a tile and of the Analyze header opens a menu. Set the category of the whole family there. The menu of a tile also has **Report a wrong category**. Bulk Edit sets the category of many families. Your category always wins. The full app keeps it in `font-overrides.json`. The web app keeps stars, categories and tags in `localStorage`.
-- **Analyze** — Tabs for Contrast, X-Height, Proportions, Weight, Spacing, Axes and Glyphs. The browser measures the font at the current axis values. For a library font, the URL keeps them (`?axes=wght:640`). The Axes tab sweeps one axis and shows the change of contrast, weight, x-height, width and spacing. The Glyphs tab has pages, a search, and an OpenType-feature filter. The side panel shows the results, the font info, the variable axes with a description of each registered axis, the OpenType features, and the raw metadata (name, OS/2, head, post). Upload a TTF, OTF, WOFF or WOFF2 file to analyze it in the browser. **Add to Compare** adds the style at the current axis values.
+- **Analyze** — Tabs for Contrast, X-Height, Proportions, Weight, Spacing, Axes and Glyphs. The browser measures the font at the current axis values. For a library font, the URL keeps them (`?axes=wght:640`). The Axes tab sweeps one axis and shows the change of contrast, weight, x-height, width and spacing. The Glyphs tab has pages, a search, and an OpenType-feature filter. The side panel shows the results, the font info, the variable axes with a description of each registered axis, the OpenType features, and the raw metadata (name, OS/2, head, post). Upload a TTF, OTF, WOFF or WOFF2 file to analyze it in the browser. **Add to Compare** adds the style at the current axis values. A font that is in the Google Fonts catalog has a link to its download page.
 - **Compare** — Up to 5 styles, or versions of one variable font at different axis values. "Edit axes" changes a version and "Duplicate" adds a copy. The list comes from the Compare tray or from the `ids` URL parameter. Two layouts:
   - Overlay: the sample text of each font on one baseline, with the metric lines of each font.
   - Stacked: one line for each font, at the same size (or at the same x-height, with "Normalize x-height").
@@ -75,9 +75,10 @@ If you want to rebuild the Google Fonts starter database (e.g., after updating t
 ```bash
 cd google-fonts && git pull && cd ..
 npm run build:google-db
+npm run enrich:google-db
 ```
 
-This scans all fonts in the cloned repo, computes metrics, extracts SVG vectors, and writes `google-fonts-db.json`.
+This scans all fonts in the cloned repo, computes metrics, extracts SVG vectors, and writes `google-fonts-db.json`. The second script adds the Google tags, the color formats and the catalog names for the download links.
 
 ### Screenshots and link preview
 

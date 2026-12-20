@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FontCategory, FontFamily } from '../types';
 import { computeMetrics } from '../lib/api';
@@ -11,11 +11,13 @@ import {
   compareParam, entryKey, readStoredEntries, setEntry, toggleEntry, writeStoredEntries, type CompareEntry,
 } from '../lib/compareEntries';
 import type { CompareGroup, CompareOption } from '../lib/familyFaces';
+import { isShortText, readSettings, WIDTH_CSS, writeSettings } from '../lib/librarySettings';
 import { FamilyTile, type TileMenu } from './library/FamilyTile';
 import { FilterSidebar } from './library/FilterSidebar';
 import { CategoryMenu, CompareMenu } from './library/LibraryMenus';
 import { BulkBar, CompareTray } from './library/Dock';
 import { Intro } from './library/Intro';
+import { LibrarySettings } from './library/LibrarySettings';
 import { LocalTools } from './library/LocalTools';
 import { useLibraryData } from './library/useLibraryData';
 import { useLibraryFilters } from './library/useLibraryFilters';
@@ -80,6 +82,10 @@ export function LibraryView() {
   const [sidebarOpen, setSidebarOpen] = useState(() => !matchMedia('(max-width: 900px)').matches);
   const [advOpen, setAdvOpen] = useState(true);
   const [view, setView] = useState<ViewMode>('grid');
+  const [settings, setSettings] = useState(readSettings);
+  useEffect(() => writeSettings(settings), [settings]);
+  // The text field stays fast while the tiles (2,000+) get the new text.
+  const previewText = useDeferredValue(settings.previewText.trim());
   const [bulk, setBulk] = useState(false);
   const [bulkSel, setBulkSel] = useState<Set<string>>(new Set());
   const [compare, setCompare] = useState<CompareEntry[]>(readStoredEntries);
@@ -166,7 +172,7 @@ export function LibraryView() {
   }
 
   return (
-    <div className={`lib-page${bulk ? ' is-bulk' : ''}`}>
+    <div className={`lib-page${bulk ? ' is-bulk' : ''}`} style={{ '--content-max': WIDTH_CSS[settings.contentWidth] } as CSSProperties}>
       {IS_STATIC && data.fonts.length > 0 && <Intro fonts={data.fonts} onClosed={() => searchRef.current?.focus()} />}
       <div className="toolbar">
         <button type="button" className="btn is-toggle" aria-expanded={sidebarOpen} aria-controls="lib-filters" onClick={() => setSidebarOpen((v) => !v)}>
@@ -185,6 +191,7 @@ export function LibraryView() {
           <button type="button" aria-pressed={view === 'list'} aria-label="List view" data-testid="view-list" onClick={() => setView('list')}><Icon name="list" /></button>
           <button type="button" aria-pressed={view === 'grid'} aria-label="Grid view" data-testid="view-grid" onClick={() => setView('grid')}><Icon name="grid" /></button>
         </div>
+        <LibrarySettings settings={settings} onChange={setSettings} />
         <button type="button" className="btn" aria-pressed={bulk} onClick={toggleBulk}>Bulk Edit</button>
         {!IS_STATIC && <LocalTools hasFonts={data.fonts.length > 0} onChanged={data.reload} onError={data.setError} />}
         <CountLabel families={visible} total={data.fonts.length} filtered={visible.length < families.length} />
@@ -207,7 +214,7 @@ export function LibraryView() {
         <main className="lib-content">
           {chips.length > 0 && <ActiveBar chips={chips} onClear={(id) => update((f) => clearChip(f, id))} onReset={resetFilters} />}
           <div className="grid-scroll">
-            <div className={`tile-grid${view === 'list' ? ' is-list' : ''}`} aria-label="Font families" data-testid="grid-view">
+            <div className={`tile-grid${view === 'list' ? ' is-list' : ''}${isShortText(previewText) ? ' is-short' : ''}`} aria-label="Font families" data-testid="grid-view">
               {visible.length === 0 && (
                 <div className="empty" style={{ gridColumn: '1 / -1' }}>
                   {data.fonts.length === 0
@@ -225,6 +232,7 @@ export function LibraryView() {
                   bulk={bulk}
                   selected={bulkSel.has(fam.familyName)}
                   menu={tileMenu(fam.familyName)}
+                  previewText={previewText}
                   cmpCount={cmpCounts.get(fam.familyName) ?? 0}
                   onOpen={openFont}
                   onToggleStar={data.toggleStar}

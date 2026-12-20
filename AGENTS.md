@@ -210,7 +210,7 @@ The app name is Fontgauge. The design system is in CSS only. It has no new depen
   - It reads `src/lib/designTokens.ts`. When you change a token in `tokens.css`, change it in `designTokens.ts` too. `test/designTokens.test.ts` compares the two files.
 - The brand guide (2026-12-09) sets these rules. Use the tokens and do not write raw values:
   - Type: use the `--fs-12` to `--fs-48` sizes with the `--lh-*` pair of the same number. The roles are display 48, h1 32, h2 24, h3 20, body-lg 16, body 14, control 14 (`--fs-md`) and label 12 (mono). `--fs-13` is reserved for dense controls. `--fs-xs/md/lg` are aliases.
-  - Specimen glyphs show a font. They are not UI text, so they are outside the type scale. Use only the specimen tokens for them: `--fs-specimen` (56px, library tile), `--fs-specimen-md` with `--lh-specimen-md` (40/56, Analyze sample "Aa") and `--fs-specimen-sm` (36px, library list row). Do not put a specimen size on UI text.
+  - Specimen glyphs show a font. They are not UI text, so they are outside the type scale. Use only the specimen tokens for them: `--fs-specimen` (56px, library tile with a short text), `--fs-specimen-md` with `--lh-specimen-md` (40/56, Analyze sample "Aa"), `--fs-specimen-sm` (36px, library tile with a name or phrase, list row with a short text) and `--fs-specimen-xs` (28px, list row with a name or phrase). Do not put a specimen size on UI text.
   - Write values in Geist Mono with a unit.
   - Spacing: use the 4px grid steps `--sp-1` to `--sp-6`, `--sp-8`, `--sp-12` and `--sp-16`.
   - Radius: `--r-1` for chips and swatches, `--r-2` for controls, `--r-3` for cards, panels and bars, and `--r-pill` only for filter pills and toggles. `--r-lg` is a legacy alias of `--r-3`.
@@ -238,3 +238,12 @@ Conventional commits (`feat:`, `fix:`, `chore:`, …).
 - `public/og.png` is the link preview. Make it again with `npm run build:og` after a brand change.
 - Analyze load errors (T-040): `useLibraryFont` returns `error` for the current id only. `AnalyzeView` then shows `analyze/LoadError.tsx` ("Try again", "Analyze another font", "Open the Library"), never the font from before.
 - README screenshots: `npm run build:shots` against a running Pages preview (needs `cwebp`).
+
+## Library settings (2026-12-20)
+
+- The cog in the Library toolbar (`library/LibrarySettings.tsx`) sets the content width and the preview text. `src/lib/librarySettings.ts` has the defaults and the validation. The values are in `localStorage` (`fa:librarySettings`).
+- The default preview text is empty. Each tile then shows its family name. A custom text shows on all the tiles.
+- A text of 1 to 3 characters (`isShortText`) gives the grid the class `is-short`: small tiles (`--tile-min-short`) and the 56px specimen. All other texts use the large tiles (`--tile-min`) and two lines at most.
+- The width limit (`--content-max`, default 1600px) applies to the active filters bar, the grid and the dock. `.lib-content` keeps the full width, so it scrolls at the window edge.
+- `Popover` focuses its first control. Keep the text field before the Reset button, because Reset can be disabled.
+- Tests: `test/librarySettings.test.ts`, `e2e/library-settings.spec.ts`.

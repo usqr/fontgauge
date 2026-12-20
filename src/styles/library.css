@@ -266,7 +266,7 @@
   .is-list:not(.is-short) .tile { container-type: inline-size; }
   @container (max-width: 1279.98px) {
     .is-list:not(.is-short) .tile-open { flex-direction: column; align-items: flex-start; gap: 0; }
-    .is-list:not(.is-short) .specimen { width: 100%; }
+    .is-list:not(.is-short) .specimen { width: 100%; margin-inline-start: -0.4em; }
   }
   .is-list.is-short .specimen { justify-content: center; width: 88px; font-size: var(--fs-specimen-sm); }
   .is-list .tile-text { justify-items: start; }

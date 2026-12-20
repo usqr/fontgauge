@@ -36,7 +36,7 @@ test.describe('Library features', () => {
     await expect(page.locator('[data-testid="view-list"]')).toHaveAttribute('aria-pressed', 'true');
     await page.locator('[data-testid="view-grid"]').click();
     await expect(grid).not.toHaveClass(/is-list/);
-    await expect(tiles(page).first().locator('[data-testid="grid-card-preview"]')).toHaveText('Aa');
+    await expect(tiles(page).first().locator('[data-testid="grid-card-preview"]')).toBeVisible();
   });
 
   test('the tile meta line shows the category and the style or axis count', async ({ page }) => {

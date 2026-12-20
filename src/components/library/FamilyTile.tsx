@@ -25,6 +25,8 @@ export interface FamilyTileProps {
   selected: boolean;
   /** The menu that is open from this tile, if any. */
   menu?: TileMenu;
+  /** The text of the specimen. An empty text shows the family name. */
+  previewText: string;
   cmpCount: number;
   onOpen: (fontId: string) => void;
   onToggleStar: (family: FontFamily) => void;
@@ -150,7 +152,7 @@ function TileMeta({ family, faces, cat, fromAnalysis }: { family: FontFamily; fa
 }
 
 function FamilyTileImpl(props: FamilyTileProps) {
-  const { family, resolved, classes, starred, bulk, selected, menu, cmpCount, onOpen, onToggleStar, onToggleSelect, onCategoryMenu, onCompare } = props;
+  const { family, resolved, classes, starred, bulk, selected, menu, previewText, cmpCount, onOpen, onToggleStar, onToggleSelect, onCategoryMenu, onCompare } = props;
   const faces = useMemo(() => familyFaces(family.fonts), [family.fonts]);
   const [italic, setItalic] = useState(false);
   const [widthPick, setWidthPick] = useState(faces.widthKeys[0] ?? 'Default');
@@ -206,7 +208,9 @@ function FamilyTileImpl(props: FamilyTileProps) {
         <span className="src">{SOURCE_LABEL[sourceKind(family)]}</span>
       </div>
       <button type="button" className="tile-open" onClick={() => (bulk ? onToggleSelect(name) : onOpen(current.id))}>
-        <span className={`specimen${fontFamily ? '' : ' is-loading'}`} aria-hidden="true" style={specimenStyle} data-testid="grid-card-preview">Aa</span>
+        <span className={`specimen${fontFamily ? '' : ' is-loading'}`} aria-hidden="true" style={specimenStyle} data-testid="grid-card-preview">
+          <span className="specimen-text" dir="auto">{previewText || name}</span>
+        </span>
         <span className="tile-text">
           <span className="tile-name od-truncate">{name}</span>
           <TileMeta family={family} faces={faces} cat={cat} fromAnalysis={fromAnalysis} />

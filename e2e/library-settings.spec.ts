@@ -31,7 +31,9 @@ test.describe('Library settings', () => {
     await page.reload();
     await expect(specimen(page)).toHaveText('Hamburgefonstiv', { timeout: 20000 });
     await cog(page).click();
-    await page.getByRole('button', { name: 'Reset preview text' }).click();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Preview text', { exact: true })).toBeFocused();
     await expect(specimen(page)).toHaveText(name);
   });
 
@@ -42,6 +44,18 @@ test.describe('Library settings', () => {
     await page.getByLabel('Preview text', { exact: true }).fill('Aa');
     await expect(page.locator('.tile-grid')).toHaveClass(/is-short/);
     expect(await tileWidth(page)).toBeLessThan(wide);
+  });
+
+  test('a wide short text stays on one line in the grid and the list', async ({ page }) => {
+    await cog(page).click();
+    await page.getByLabel('Preview text', { exact: true }).fill('WWW');
+    await page.keyboard.press('Escape');
+    const texts = page.locator('.is-short .specimen-text');
+    await expect(texts.first()).toHaveText('WWW');
+    const wrapped = () => texts.evaluateAll((els) => els.filter((el) => el.clientHeight > 1.5 * parseFloat(getComputedStyle(el).fontSize)).length);
+    expect(await wrapped()).toBe(0);
+    await page.locator('[data-testid="view-list"]').click();
+    expect(await wrapped()).toBe(0);
   });
 
   test('a narrow list row shows the full family name', async ({ page }) => {

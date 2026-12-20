@@ -205,13 +205,13 @@ button { cursor: pointer; }
 }
 @starting-style { .pop:popover-open { opacity: 0; } }
 .pop-info { max-width: 260px; padding: var(--sp-3); color: var(--text-muted); line-height: 1.5; }
+.pop-info b { color: var(--text); font-weight: 500; }
 .pop-settings { width: 280px; padding: var(--sp-3); }
 .pop-settings:popover-open { display: grid; gap: var(--sp-4); }
 .set-row { display: grid; gap: var(--sp-1); justify-items: start; }
 .set-line { display: flex; gap: var(--sp-2); width: 100%; }
 .set-line .text-in { flex: 1; min-width: 0; }
 .set-hint { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
-.pop-info b { color: var(--text); font-weight: 500; }
 .menu-title { margin: 0; padding: 6px 8px 2px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
 .menu-sub { margin: 0; padding: 0 8px 6px; font-size: var(--fs-xs); color: var(--text-muted); }
 .menu-item {
